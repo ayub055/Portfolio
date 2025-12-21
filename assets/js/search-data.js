@@ -44,6 +44,20 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/al-folio/cv/";
           },
+        },{id: "nav-daily-dosage",
+          title: "Daily Dosage",
+          description: "Personal accountability and daily progress tracker.",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/al-folio/daily-dosage/";
+          },
+        },{id: "nav-my-wall",
+          title: "my wall",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            window.location.href = "/al-folio/my-wall/";
+          },
         },{id: "nav-teaching",
           title: "teaching",
           description: "Materials for courses you taught. Replace this text with your description.",

@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Dosage - Write on Wall</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f8f9fa;
+            line-height: 1.6;
+        }
+
+        .wall-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .wall-header {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .wall-header h2 {
+            margin: 0 0 10px 0;
+            font-size: 2.5rem;
+            font-weight: 600;
+        }
+
+        .wall-header p {
+            margin: 0;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .add-entry-section {
+            margin-bottom: 40px;
+        }
+
+        .entry-input-container {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .entry-input-container textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            margin-bottom: 12px;
+            transition: border-color 0.3s ease;
+        }
+
+        .entry-input-container textarea:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .entry-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #char-count {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .post-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+
+        .post-btn:hover {
+            background: #0056b3;
+        }
+
+        .post-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .wall-entries {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .wall-entry {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .wall-entry:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .entry-header {
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+  .entry-date {
+    font-size: 0.9rem;
+    color: #666;
+    font-weight: 500;
+  }
+
+  .delete-entry-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .delete-entry-btn:hover {
+    background: #c82333;
+    transform: scale(1.1);
+  }
+
+        .entry-content {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #333;
+            white-space: pre-wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+  .empty-state p {
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  /* Entry Actions */
+  .entry-actions {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .edit-entry-btn {
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .edit-entry-btn:hover {
+    background: #0056b3;
+    transform: scale(1.1);
+  }
+
+  .action-menu {
+    position: absolute;
+    top: 35px;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 1000;
+    min-width: 100px;
+  }
+
+  .action-menu button {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s ease;
+  }
+
+  .action-menu button:hover {
+    background: #f8f9fa;
+  }
+
+  .edit-option:hover {
+    color: #007bff;
+  }
+
+  .delete-option:hover {
+    color: #dc3545;
+  }
+
+  /* Approval Modal */
+  .approval-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+  }
+
+  .approval-modal-content {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .approval-modal-content h3 {
+    margin: 0 0 12px 0;
+    color: #333;
+    font-size: 1.4rem;
+  }
+
+  .content-preview {
+    background: #f8f9fa;
+    padding: 16px;
+    border-radius: 8px;
+    margin: 12px 0;
+    border-left: 4px solid #007bff;
+    font-style: italic;
+    white-space: pre-wrap;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .approval-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+
+  .reject-btn, .approve-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .reject-btn {
+    background: #dc3545;
+    color: white;
+  }
+
+  .reject-btn:hover {
+    background: #c82333;
+  }
+
+  .approve-btn {
+    background: #28a745;
+    color: white;
+  }
+
+  .approve-btn:hover {
+    background: #218838;
+  }
+
+  /* Edit Modal */
+  .edit-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+  }
+
+  .edit-modal-content {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    max-width: 500px;
+    width: 90%;
+  }
+
+  .edit-modal-content h3 {
+    margin: 0 0 16px 0;
+    color: #333;
+    font-size: 1.3rem;
+  }
+
+  .edit-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 16px;
+    resize: vertical;
+    margin-bottom: 12px;
+  }
+
+  .edit-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .edit-char-count {
+    font-size: 0.9rem;
+    color: #666;
+  }
+
+  .edit-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .cancel-edit, .save-edit {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.3s ease;
+  }
+
+  .cancel-edit {
+    background: #6c757d;
+    color: white;
+  }
+
+  .cancel-edit:hover {
+    background: #5a6268;
+  }
+
+  .save-edit {
+    background: #28a745;
+    color: white;
+  }
+
+  .save-edit:hover {
+    background: #218838;
+  }
+
+  .save-edit:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+  }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .wall-header {
+                padding: 25px 20px;
+            }
+
+            .wall-header h2 {
+                font-size: 2rem;
+            }
+
+            .entry-input-container {
+                padding: 15px;
+            }
+
+            .entry-controls {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+
+            .post-btn {
+                align-self: flex-end;
+                width: auto;
+            }
+
+            .wall-entry {
+                padding: 15px;
+            }
+
+            .entry-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wall-container">
+        <!-- Top Section: Header + Input Box -->
+        <div class="top-section">
+            <div class="wall-header">
+                <h2>My Wall</h2>
+                <p>Share your thoughts, quotes, and daily reflections</p>
+            </div>
+
+            <div class="add-entry-section">
+                <div class="entry-input-container">
+                    <textarea id="new-entry" placeholder="What's on your mind today? Share a quote, feeling, or thought..." rows="4" maxlength="500"></textarea>
+                    <div class="entry-controls">
+                        <span id="char-count">0/500</span>
+                        <button id="post-entry" class="post-btn">Post</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wall Entries Grid -->
+        <div id="wall-entries" class="wall-entries-grid">
+            <!-- Sample entries to show how it looks -->
+            <div class="wall-entry">
+                <div class="entry-header">
+                    <div class="entry-date">Tuesday, December 10, 2025 at 2:30 PM</div>
+                </div>
+                <div class="entry-content">"The only way to do great work is to love what you do." - Steve Jobs
+
+Today I'm feeling grateful for the opportunity to create and learn. Sometimes the challenges feel overwhelming, but each step forward is a victory worth celebrating.</div>
+            </div>
+
+            <div class="wall-entry">
+                <div class="entry-header">
+                    <div class="entry-date">Monday, December 9, 2025 at 9:15 AM</div>
+                </div>
+                <div class="entry-content">Starting the week with positive energy. Remember: progress, not perfection. One step at a time.</div>
+            </div>
+        </div>
+
+        <!-- Empty State (hidden by default) -->
+        <div id="empty-state" class="empty-state" style="display: none;">
+            <div class="empty-icon">📝</div>
+            <h3>No entries yet</h3>
+            <p>Start writing your first daily thought above!</p>
+        </div>
+    </div>
+
+    <script>
+        // Wall functionality - same as in the markdown file
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const newEntryTextarea = document.getElementById('new-entry');
+            const postBtn = document.getElementById('post-entry');
+            const charCount = document.getElementById('char-count');
+            const wallEntries = document.getElementById('wall-entries');
+            const emptyState = document.getElementById('empty-state');
+
+            let entries = [
+                {
+                    content: '"The only way to do great work is to love what you do." - Steve Jobs\n\nToday I\'m feeling grateful for the opportunity to create and learn. Sometimes the challenges feel overwhelming, but each step forward is a victory worth celebrating.',
+                    timestamp: '2025-12-10T14:30:00.000Z',
+                    date: 'Tuesday, December 10, 2025'
+                },
+                {
+                    content: 'Starting the week with positive energy. Remember: progress, not perfection. One step at a time.',
+                    timestamp: '2025-12-09T09:15:00.000Z',
+                    date: 'Monday, December 9, 2025'
+                }
+            ];
+
+            // Update character count
+            function updateCharCount() {
+                const currentLength = newEntryTextarea.value.length;
+                charCount.textContent = `${currentLength}/500`;
+
+                // Enable/disable post button
+                postBtn.disabled = currentLength === 0 || currentLength > 500;
+            }
+
+            // Add new entry
+            function addEntry(content) {
+                if (content.trim()) {
+                    const entry = {
+                        content: content.trim(),
+                        timestamp: new Date().toISOString(),
+                        date: new Date().toLocaleDateString('en-US', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        })
+                    };
+
+                    entries.unshift(entry); // Add to beginning (newest first)
+
+                    renderEntries();
+                    newEntryTextarea.value = '';
+                    updateCharCount();
+
+                    // Hide empty state if this is the first entry
+                    if (entries.length === 1) {
+                        emptyState.style.display = 'none';
+                    }
+                }
+            }
+
+            // Render all entries
+            function renderEntries() {
+                wallEntries.innerHTML = '';
+
+                entries.forEach((entry, index) => {
+                    const entryElement = document.createElement('div');
+                    entryElement.className = 'wall-entry';
+
+                    // Format timestamp for display
+                    const entryDate = new Date(entry.timestamp);
+                    const timeString = entryDate.toLocaleTimeString('en-US', {
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        hour12: true
+                    });
+
+                    entryElement.innerHTML = `
+                        <div class="entry-header">
+                            <div class="entry-date">${entry.date} at ${timeString}</div>
+                            <div class="entry-actions">
+                                <button class="edit-entry-btn" data-index="${index}" title="Edit/Delete entry">⋯</button>
+                                <div class="action-menu" id="menu-${index}" style="display: none;">
+                                    <button class="edit-option" data-index="${index}">Edit</button>
+                                    <button class="delete-option" data-index="${index}">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="entry-content">${entry.content}</div>
+                    `;
+
+                    // Add event listener to edit button
+                    const editBtn = entryElement.querySelector('.edit-entry-btn');
+                    const actionMenu = entryElement.querySelector('.action-menu');
+
+                    editBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+
+                        // Close other menus
+                        document.querySelectorAll('.action-menu').forEach(menu => {
+                            if (menu !== actionMenu) menu.style.display = 'none';
+                        });
+
+                        // Toggle this menu
+                        actionMenu.style.display = actionMenu.style.display === 'none' ? 'block' : 'none';
+                    });
+
+                    // Add event listeners to menu options
+                    const editOption = entryElement.querySelector('.edit-option');
+                    const deleteOption = entryElement.querySelector('.delete-option');
+
+                    editOption.addEventListener('click', function() {
+                        const entryIndex = parseInt(this.getAttribute('data-index'));
+                        const entry = entries[entryIndex];
+                        showEditForm(entryIndex, entry.content);
+                        actionMenu.style.display = 'none';
+                    });
+
+                    deleteOption.addEventListener('click', function() {
+                        const entryIndex = parseInt(this.getAttribute('data-index'));
+                        entries.splice(entryIndex, 1);
+                        renderEntries();
+
+                        // Show empty state if no entries left
+                        if (entries.length === 0) {
+                            emptyState.style.display = 'block';
+                        }
+                        actionMenu.style.display = 'none';
+                    });
+
+                    wallEntries.appendChild(entryElement);
+                });
+            }
+
+            // Event listeners
+            newEntryTextarea.addEventListener('input', updateCharCount);
+
+            // Approval dialog for new entries
+            function showApprovalDialog(content) {
+                const approvalModal = document.createElement('div');
+                approvalModal.className = 'approval-modal';
+                approvalModal.innerHTML = `
+                    <div class="approval-modal-content">
+                        <h3>📧 Content Review</h3>
+                        <p><strong>This would normally be sent to your email for approval.</strong></p>
+                        <p>Preview of content to be posted:</p>
+                        <div class="content-preview">${content.replace(/\n/g, '<br>')}</div>
+                        <div class="approval-actions">
+                            <button class="reject-btn">❌ Reject</button>
+                            <button class="approve-btn">✅ Approve & Post</button>
+                        </div>
+                    </div>
+                `;
+
+                document.body.appendChild(approvalModal);
+
+                const rejectBtn = approvalModal.querySelector('.reject-btn');
+                const approveBtn = approvalModal.querySelector('.approve-btn');
+
+                rejectBtn.addEventListener('click', function() {
+                    document.body.removeChild(approvalModal);
+                });
+
+                approveBtn.addEventListener('click', function() {
+                    document.body.removeChild(approvalModal);
+                    addEntry(content);
+                });
+            }
+
+            postBtn.addEventListener('click', function() {
+                const content = newEntryTextarea.value.trim();
+                if (content) {
+                    showApprovalDialog(content);
+                }
+            });
+
+            newEntryTextarea.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    const content = newEntryTextarea.value.trim();
+                    if (content && !postBtn.disabled) {
+                        showApprovalDialog(content);
+                    }
+                }
+            });
+
+            // Edit form functionality
+            function showEditForm(entryIndex, currentContent) {
+                const editModal = document.createElement('div');
+                editModal.className = 'edit-modal';
+                editModal.innerHTML = `
+                    <div class="edit-modal-content">
+                        <h3>Edit Entry</h3>
+                        <textarea class="edit-textarea" maxlength="500">${currentContent}</textarea>
+                        <div class="edit-controls">
+                            <span class="edit-char-count">0/500</span>
+                            <div class="edit-buttons">
+                                <button class="cancel-edit">Cancel</button>
+                                <button class="save-edit">Save Changes</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.body.appendChild(editModal);
+
+                const textarea = editModal.querySelector('.edit-textarea');
+                const charCount = editModal.querySelector('.edit-char-count');
+                const cancelBtn = editModal.querySelector('.cancel-edit');
+                const saveBtn = editModal.querySelector('.save-edit');
+
+                function updateEditCharCount() {
+                    const currentLength = textarea.value.length;
+                    charCount.textContent = `${currentLength}/500`;
+                    saveBtn.disabled = currentLength === 0 || currentLength > 500;
+                }
+
+                textarea.addEventListener('input', updateEditCharCount);
+                updateEditCharCount();
+
+                cancelBtn.addEventListener('click', function() {
+                    document.body.removeChild(editModal);
+                });
+
+                saveBtn.addEventListener('click', function() {
+                    const newContent = textarea.value.trim();
+                    if (newContent) {
+                        entries[entryIndex].content = newContent;
+                        renderEntries();
+                    }
+                    document.body.removeChild(editModal);
+                });
+            }
+
+            // Initialize
+            updateCharCount();
+            renderEntries();
+
+            // Show/hide empty state
+            if (entries.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
