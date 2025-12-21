@@ -1,7 +1,7 @@
 ---
 layout: post
 title: DSA - Stacks
-date: 2025-12-21 15:09:00
+date: 2024-12-21 15:09:00
 description: Post with various stacks related questions and tricks i have learnt
 tags: formatting code
 categories: DSA
