@@ -97,6 +97,17 @@ ninja.data = [{
             window.location.href = "/al-folio/blog/2025/plotly/";
           
         },
+      },{id: "post-dsa-stacks",
+        
+          title: "DSA - Stacks",
+        
+        description: "Post with various stacks related questions and tricks i have learnt",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/al-folio/blog/2024/stack-dsa-questions/";
+          
+        },
       },{id: "post-a-post-with-image-galleries",
         
           title: "a post with image galleries",
